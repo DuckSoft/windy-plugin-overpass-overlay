@@ -38,6 +38,21 @@
                 <input type="file" hidden accept=".json,application/json" bind:this={fileInput} on:change={importProfile} />
             </div>
             <pre>{selected.query}</pre>
+            <label>Overpass server
+                <select value={server} on:change={e => changeServer(e.currentTarget.value)}>
+                    {#each servers as [name, url]}
+                        <option value={url}>{name}</option>
+                    {/each}
+                    <option value="">Custom URL</option>
+                </select>
+            </label>
+            {#if !server}
+                <label>Interpreter URL
+                    <input type="url" spellcheck="false" placeholder="https://example.org/api/interpreter"
+                        bind:value={customUrl} on:input={clear} on:change={rememberServer} />
+                </label>
+                <small>Use a trusted HTTPS server that allows requests from www.windy.com. This URL is saved locally.</small>
+            {/if}
             <div class="actions">
                 {#if request}
                     <button class="primary" on:click={clear}>Cancel query</button>
@@ -61,8 +76,7 @@
         {#if error}<p role="alert">{error}</p>{/if}
         {#if storageError}<p role="alert">{storageError}</p>{/if}
         <footer>
-            Profiles are saved in this browser. Running a query sends it and the current map bounds to
-            <a href="https://overpass-api.de/" target="_blank" rel="noreferrer">Overpass API</a>.
+            Profiles and server settings are saved in this browser. Running a query sends it and your map bounds to the selected server.
             <br />Data © <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noreferrer">OpenStreetMap contributors</a>
         </footer>
     </div>
@@ -74,10 +88,13 @@
     import { map } from '@windy/map';
     import config from './pluginConfig';
     import { drawDots } from './dots';
-    import { fetchPoints, prepareQuery } from './overpass';
+    import { fetchPoints, interpreterUrl, prepareQuery, servers } from './overpass';
     import { downloadProfile, loadProfiles, presets, profileFrom, saveProfiles } from './profiles';
     import type { Profile } from './profiles';
 
+    const serverKey = `${config.name}.server`;
+    let server = servers[0][1];
+    let customUrl = '';
     let custom: Profile[] = [];
     let selected = presets[0];
     $: profiles = [...presets, ...custom];
@@ -101,6 +118,21 @@
         moved = false;
     }
 
+    function changeServer(value: string) {
+        clear();
+        server = value;
+        if (server || customUrl) rememberServer();
+    }
+
+    function rememberServer() {
+        try {
+            localStorage.setItem(serverKey, interpreterUrl(server || customUrl));
+        } catch (e) {
+            if (e instanceof DOMException) storageError = 'Server preference could not be saved in this browser.';
+            else error = e.message;
+        }
+    }
+
     async function run() {
         clear();
         const controller = new AbortController();
@@ -110,7 +142,7 @@
             const query = prepareQuery(selected.query, {
                 south: bounds.getSouth(), west: bounds.getWest(), north: bounds.getNorth(), east: bounds.getEast(),
             });
-            const { points, skipped } = await fetchPoints(query, controller.signal);
+            const { points, skipped } = await fetchPoints(server || customUrl, query, controller.signal);
             if (controller.signal.aborted) return;
             if (points.length) removeDots = drawDots(points);
             result = { count: points.length, skipped };
@@ -176,6 +208,15 @@
     }
 
     onMount(() => {
+        try {
+            const saved = localStorage.getItem(serverKey);
+            if (saved) {
+                server = servers.some(([, url]) => url === saved) ? saved : '';
+                if (!server) customUrl = saved;
+            }
+        } catch {
+            storageError = 'Server preference could not be loaded from this browser.';
+        }
         try {
             custom = loadProfiles();
         } catch {

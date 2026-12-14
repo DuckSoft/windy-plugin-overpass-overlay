@@ -2,6 +2,7 @@ import assert from 'node:assert/strict';
 import test from 'node:test';
 import { fetchPoints, prepareQuery, viewportTemplate } from '../src/overpass.ts';
 
+const endpoint = 'https://overpass.example.org/api/interpreter';
 const bounds = { south: -5, west: 170, north: 10, east: 190 };
 
 test('pasted windmill coordinates follow the viewport across the antimeridian', () => {
@@ -38,7 +39,7 @@ test('only usable node coordinates and returned centers become dots', async t =>
             { type: 'node', lat: 91, lon: 25 },
         ],
     }));
-    assert.deepEqual(await fetchPoints('nwr(-5,170,10,-170);out center;', new AbortController().signal), {
+    assert.deepEqual(await fetchPoints(endpoint, 'nwr(-5,170,10,-170);out center;', new AbortController().signal), {
         points: [{ lat: 0, lon: 0 }, { lat: 4, lon: 10 }, { lat: -20, lon: -170 }],
         skipped: 3,
     });
@@ -49,9 +50,17 @@ test('partial results and HTML parse errors surface as Overpass errors', async t
     const request = t.mock.method(globalThis, 'fetch', async () =>
         Response.json({ elements: [{ type: 'node', lat: 1, lon: 2 }], remark: 'Query timed out' }),
     );
-    await assert.rejects(fetchPoints('node(1,2,3,4);out;', signal), /Query timed out/);
+    await assert.rejects(fetchPoints(endpoint, 'node(1,2,3,4);out;', signal), /Query timed out/);
     request.mock.mockImplementation(async () =>
         new Response('<p><strong>Error</strong>: line 1: parse error</p>', { status: 400 }),
     );
-    await assert.rejects(fetchPoints('bad query', signal), /400.*line 1: parse error/);
+    await assert.rejects(fetchPoints(endpoint, 'bad query', signal), /400.*line 1: parse error/);
+});
+
+test('invalid custom endpoints never receive the viewport query', async t => {
+    const request = t.mock.method(globalThis, 'fetch', () => Response.json({ elements: [] }));
+    for (const url of ['', '/api/interpreter', 'http://example.org', 'https://user:secret@example.org/']) {
+        await assert.rejects(fetchPoints(url, 'node(1,2,3,4);out;', new AbortController().signal), /HTTPS/);
+    }
+    assert.equal(request.mock.callCount(), 0);
 });

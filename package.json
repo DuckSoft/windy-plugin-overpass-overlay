@@ -1,6 +1,6 @@
 {
     "name": "windy-plugin-overpass-overlay",
-    "version": "0.1.0",
+    "version": "0.2.0",
     "description": "Run OpenStreetMap Overpass queries for the current Windy map view.",
     "main": "dist/plugin.min.js",
     "type": "module",

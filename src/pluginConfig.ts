@@ -2,7 +2,7 @@ import type { ExternalPluginConfig } from '@windy/interfaces';
 
 const config: ExternalPluginConfig = {
     name: 'windy-plugin-overpass-overlay',
-    version: '0.1.0',
+    version: '0.2.0',
     icon: '\uD83D\uDD34',
     title: 'Overpass Overlay',
     description: 'Run saved Overpass queries and show OpenStreetMap objects in the current map view.',

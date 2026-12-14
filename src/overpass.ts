@@ -69,11 +69,33 @@ interface OverpassResult {
     elements?: ((Point & { type: 'node' }) | { type: 'way' | 'relation'; center?: Point })[];
 }
 
+export const servers = [
+    ['VK Maps · Worldwide', 'https://maps.vk.com/osm/tools/overpass/api/interpreter'],
+    ['Overpass API · Worldwide', 'https://overpass-api.de/api/interpreter'],
+    ['Dresel · Asia only', 'https://ovp.dresel.systems/api-as/interpreter'],
+    ['Dresel · Europe only', 'https://ovp.dresel.systems/api/interpreter'],
+    ['Dresel · North America only', 'https://ovp.dresel.systems/api-na/interpreter'],
+    ['Dresel · Central America only', 'https://ovp.dresel.systems/api-ca/interpreter'],
+    ['Dresel · South America only', 'https://ovp.dresel.systems/api-sa/interpreter'],
+    ['Dresel · Africa only', 'https://ovp.dresel.systems/api-af/interpreter'],
+    ['Dresel · Oceania only', 'https://ovp.dresel.systems/api-oc/interpreter'],
+];
+
+export function interpreterUrl(value: string): string {
+    const url = URL.canParse(value) ? new URL(value) : null;
+    if (!url || url.protocol !== 'https:' || url.username || url.password || url.hash) {
+        throw new Error('Enter a full HTTPS interpreter URL without credentials or a fragment.');
+    }
+    return url.href;
+}
+
 export async function fetchPoints(
+    endpoint: string,
     query: string,
     signal: AbortSignal,
 ): Promise<{ points: Point[]; skipped: number }> {
-    const response = await fetch('https://overpass-api.de/api/interpreter', {
+    const response = await fetch(interpreterUrl(endpoint), {
+        credentials: 'omit',
         method: 'POST',
         body: new URLSearchParams({ data: query }),
         signal,
