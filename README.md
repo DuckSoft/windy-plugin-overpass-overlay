@@ -1,33 +1,37 @@
 # Overpass Overlay for Windy
 
-Choose **Windmills** or **Weather stations**, position the map, then click **Run in current view**. Each result appears as a solid red dot. Pan or zoom and run again to update the search. **Clear** removes the overlay. Switching profiles or closing the plugin also clears it.
+[**Read the user guide**](README-USERS.md) · [Install](#install) · [Open in Windy](https://www.windy.com/plugin/overpass-overlay)
 
-## Overpass server
+![Overpass Overlay for Windy — red dots on a coastal wind map](assets/social-preview.jpg)
 
-Choose **VK Maps** (worldwide, default), **Overpass API** (worldwide), or a [Dresel regional server](https://ovp.dresel.systems/). Regional servers only return objects in their named region. For your own server, choose **Custom URL** and enter its full HTTPS interpreter URL. It must allow cross-origin requests from `https://www.windy.com`.
+See where wind turbines, weather stations, or other OpenStreetMap features sit on Windy’s weather map. Each match appears as a solid red dot. Start with a built-in search or write your own Overpass query.
 
-The server choice applies to all profiles in this browser. Only the selected server receives your query and viewport. Profile exports exclude the server URL.
+## Install
 
-## Query profiles
+1. Open [Windy Plugins](https://www.windy.com/plugins) in a desktop browser. Choose **Load plugin directly from URL**. This plugin is unlisted.
+2. Replace the entire prefilled address with the URL below.
 
-Use **Customize** to copy a preset or **New** to start a profile. Save it in this browser, then use **Export** to download a JSON file. **Import** opens a file for review before saving. Queries run only when you request them.
+   ```text
+   https://windy-plugins.com/13458720/windy-plugin-overpass-overlay/0.2.0/plugin.min.js
+   ```
 
-```overpassql
-[out:json];
-node["generator:source"="wind"]({{bbox}});
-out;
-```
+3. If you trust the source, select **Install untrusted plugin**. Open **Overpass Overlay** from Windy’s menu.
 
-`{{bbox}}` expands to south, west, north, east. Pasted numeric bounding boxes are converted to the same placeholder when saved. Use `out center;` to add a point for each way or relation. Objects without coordinates are skipped.
+## Try it on a wind farm
+
+Zoom in on an area with wind turbines. Select **Windmills** and click **Run in current view**. Pan or zoom to another area and run the search again when you’re ready. **Clear** removes the dots.
+
+[Choose a faster server](README-USERS.md#choose-a-server) · [Create a search](README-USERS.md#create-a-profile) · [Troubleshoot](README-USERS.md#troubleshooting)
 
 Data © [OpenStreetMap contributors](https://www.openstreetmap.org/copyright).
 
-## Local development
+<details>
+<summary>Develop the plugin locally</summary>
 
-1. Run `npm install` and `npm start` in this directory.
-2. Open [the local bundle](https://localhost:9999/plugin.js) and accept the development certificate.
-3. In [Windy developer mode](https://www.windy.com/developer-mode), load `https://localhost:9999/plugin.js`.
+Use Node.js 22.18 or later. Run `npm install`, then `npm start`. Open [the local bundle](https://localhost:9999/plugin.js) and accept the development certificate. In [Windy developer mode](https://www.windy.com/developer-mode), load `https://localhost:9999/plugin.js`.
 
-Run `npm test` with Node.js 22.18+ and `npm run build` to produce `dist/`.
+Run `npm test` to check the query logic. Stop the development server before running `npm run build` to generate `dist/`.
 
-Built from the [official Windy plugin template](https://github.com/windycom/windy-plugin-template). See the [Windy Plugins Guide](https://docs.windy-plugins.com/) for the plugin lifecycle and publishing instructions.
+Built from the [official template](https://github.com/windycom/windy-plugin-template). See the [Windy Plugins Guide](https://docs.windy-plugins.com/) for development and publishing.
+
+</details>
