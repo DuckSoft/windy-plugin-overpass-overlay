@@ -1,63 +1,27 @@
-# Windy Plugin Template
+# Overpass Overlay for Windy
 
-Template for development of Windy Plugins.
+Choose **Windmills** or **Weather stations**, position the map, then click **Run in current view**. Each result appears as a solid red dot. Pan or zoom and run again to update the search. **Clear** removes the overlay. Switching profiles or closing the plugin also clears it.
 
-**Documentation at: [https://docs.windy-plugins.com/](https://docs.windy-plugins.com/)**
+## Query profiles
 
-**Documentation for the Leaflet GL library is at [https://windycom.github.io/LeafletGL/docs/](https://windycom.github.io/LeafletGL/docs/)**
+Use **Customize** to copy a preset or **New** to start a profile. Save it in this browser, then use **Export** to download a JSON file. **Import** opens a file for review before saving. Queries run only when you request them and send your query and viewport to [Overpass API](https://overpass-api.de/).
 
-## Quick start
+```overpassql
+[out:json];
+node["generator:source"="wind"]({{bbox}});
+out;
+```
 
-- Install dependencies with `npm i`
-- Compile the plugin in watch mode with `npm start`
-- Navigate to <https://www.windy.com/developer-mode>
-- Load your plugin from the URL <https://localhost:9999/plugin.js>
-- Code away!
+`{{bbox}}` expands to south, west, north, east. Pasted numeric bounding boxes are converted to the same placeholder when saved. Use `out center;` to add a point for each way or relation. Objects without coordinates are skipped.
 
-For running the examples:
+Data © [OpenStreetMap contributors](https://www.openstreetmap.org/copyright).
 
-- Build the desired example in watch mode with `npm run example01` (or `example02`, etc.)
-- Load the example in Windy's developer mode using the URL <https://localhost:9999/example01/plugin.js>
+## Local development
 
-## Known issues
+1. Run `npm install` and `npm start` in this directory.
+2. Open [the local bundle](https://localhost:9999/plugin.js) and accept the development certificate.
+3. In [Windy developer mode](https://www.windy.com/developer-mode), load `https://localhost:9999/plugin.js`.
 
-- In *example03* the boat orientation resets after the user zooms.
-This is likely related to Leaflet GL executing `zoom` events in slightly different order.
-Markers now also internally subscribe to the map's `zoom` event to update their CSS positioning,
-which likely executes *after* the user's `zoom` event in this example.
-- In *example04* map clicks within the rendered cycle do not fire the `singleclick` event, as they have before Leaflet LG.
+Run `npm test` with Node.js 22.18+ and `npm run build` to produce `dist/`.
 
-## CHANGELOG
-
--   5.2.0
-    -   Added example 09: live tracking of races, with a leaderboard, news and demo data
-    -   `build:all-examples` builds all examples
--   5.1.0
-    -   Added example 08: plugin storage, a per-user key/value store for plugins
--   5.0.0
-    -   Updated example code for the new Leaflet GL map library introduced in client v49.0.0
--   4.2.2
-    -   New plugins are marked as private by default
--   4.2.1
-    -   Updated `@windycom/plugin-devtools` for client v46.1.0
--   4.2.0
-    -   Fixed compiler sourcemap error
--   4.1.0
-    -   Updated plugin upload URL
--   4.0.0
-    -   Updated `@windycom/plugin-devtools` for client v45.0.0
--   3.0.0
-    -   Updated `@windycom/plugin-devtools` for client v42.2.0
--   2.0.0
-    -   Completely new version of the plugin system based in Windy client v42+
--   1.0.0
-    -   New rollup compiler, no more riot architecture
-    -   Updated examples for Windy client v39
--   0.4.0
-    -   Added `plugin-data-loader` to the Plugins API
--   0.3.0
-    -   Examples moved to examples dir
--   0.2.0
-    -   Fixed wrong examples
--   0.1.1
-    -   Initial version of this repo
+Built from the [official Windy plugin template](https://github.com/windycom/windy-plugin-template). See the [Windy Plugins Guide](https://docs.windy-plugins.com/) for the plugin lifecycle and publishing instructions.
